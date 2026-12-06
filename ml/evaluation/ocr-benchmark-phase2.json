@@ -1,0 +1,37 @@
+{
+  "benchmark": "Phase 2 synthetic scanned-page OCR smoke benchmark",
+  "generated_at": "2026-12-05T14:32:34.135732+00:00",
+  "method": "One locally generated raster PDF page; token overlap against known text. This is a smoke benchmark, not a representative accuracy study.",
+  "settings": {
+    "dpi": 180,
+    "language": "eng"
+  },
+  "results": [
+    {
+      "engine": "tesseract",
+      "status": "completed",
+      "latency_seconds": 0.806,
+      "recognized_text": "MULTIMODAL DOCUMENT INTELLIGENCE\nPHASE TWO OCR BENCHMARK\nTOTAL RECORDS 42000\nEVIDENCE PAGE NUMBER ONE",
+      "blocks": 4,
+      "token_precision": 1.0,
+      "token_recall": 1.0,
+      "token_f1": 1.0,
+      "matched_tokens": 14,
+      "expected_tokens": 14,
+      "recognized_tokens": 14
+    },
+    {
+      "engine": "paddleocr",
+      "status": "completed",
+      "latency_seconds": 3.811,
+      "recognized_text": "MULTIMODAL DOCUMENT INTELLIGENCE\nPHASE TWO OCR BENCHMARK\nTOTAL RECORDS 42000\nEVIDENCE PAGE NUMBER ONE",
+      "blocks": 4,
+      "token_precision": 1.0,
+      "token_recall": 1.0,
+      "token_f1": 1.0,
+      "matched_tokens": 14,
+      "expected_tokens": 14,
+      "recognized_tokens": 14
+    }
+  ]
+}
