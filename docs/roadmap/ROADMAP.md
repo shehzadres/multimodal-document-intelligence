@@ -5,12 +5,12 @@
 - Modular-monolith boundaries, repository structure, architecture docs, ADR, and roadmap.
 
 ## Phase 1: Foundation and secure PDF upload
-**Status: Implemented; PostgreSQL provisioning pending**
+**Status: Complete; PostgreSQL 16 Compose runtime verified**
 - FastAPI, settings, health endpoints, OpenAPI, SQLAlchemy models, Alembic.
 - PDF signature/type/size/page validation, generated storage names, SHA-256, atomic local storage.
 - Document create/list/retrieve/delete API and React document library.
 - Backend tests and frontend production build.
-- SQLite verified. PostgreSQL application database provisioning remains environment-specific.
+- SQLite development path and PostgreSQL 16 Compose runtime verified; migration chain reaches 0005_processing_jobs.
 
 ## Phase 2: PDF extraction and OCR
 **Status: Complete**
@@ -21,7 +21,7 @@
 - Synthetic OCR benchmark and tests.
 
 ## Phase 3: Search and evidence-backed Q&A
-**Status: Complete for local hybrid retrieval baseline; PostgreSQL runtime verification pending**
+**Status: Complete; PostgreSQL pgvector hybrid-search runtime verified**
 - Page-aware chunking and provenance.
 - Deterministic 256-dimensional hashed lexical feature vectors.
 - Hybrid BM25-style lexical and cosine vector retrieval.
@@ -30,7 +30,7 @@
 - Frontend Ask this document panel.
 - Phase 3 verification: 23 backend tests passed; SQLite migration at 0004_pgvector_index; frontend build passed.
 
-Quality boundary: local vectors are hashed lexical features, not pretrained contextual embeddings. Q&A is extractive, and the PostgreSQL path awaits a provisioned server.
+Quality boundary: local vectors are hashed lexical features, not pretrained contextual embeddings. Q&A is extractive. The PostgreSQL path was smoke-tested against the Compose PostgreSQL 16/pgvector 0.8.7 runtime; a separate hosted PostgreSQL deployment remains environment-specific.
 
 ## Phase 4: Tables, charts, and multimodal understanding
 **Status: Complete for the deterministic local extraction baseline**
@@ -61,7 +61,7 @@ Quality boundary:
 - Chart classification detects candidates; it does not interpret axes, legends, plotted series, or numerical values.
 - Visuals are cropped from the original PDF for review. No vision-language captioning model is configured.
 - Mixed-page selective OCR uses the Tesseract region-capable adapter. The optional PaddleOCR adapter remains full-page only for scanned-page extraction.
-- Existing PostgreSQL provisioning and Phase 3 pgvector runtime verification remain pending.
+- PostgreSQL/pgvector runtime verification was subsequently completed during Phase 6 against the Compose PostgreSQL 16 stack.
 
 ## Phase 5: Document comparison and exports
 **Status: Complete for the deterministic local comparison baseline**
@@ -101,12 +101,15 @@ Quality boundary:
 - [x] Deployment, environment, and operational documentation.
 
 Verification recorded 2026-12-06:
-- 45 backend tests passed.
+- 46 backend tests passed, including PostgreSQL pgvector SQL compilation coverage.
 - Frontend TypeScript and Vite production build passed.
 - 2 Playwright E2E tests passed in Microsoft Edge.
 - Clean temporary SQLite migration upgrade reached 0005_processing_jobs; Alembic head is 0005_processing_jobs.
-- Docker Compose configuration validated using .env.example.
-- Docker images were not pulled and the Compose stack was not started; PostgreSQL/pgvector and live ClamAV runtime smoke tests remain pending.
+- Docker API, worker, and frontend images built successfully; all five Compose services reached healthy/running state.
+- PostgreSQL 16 migration head 0005 and pgvector 0.8.7 verified.
+- ClamAV health, INSTREAM PING/PONG, and EICAR signature detection passed.
+- Live upload, scanner, PostgreSQL persistence, worker extraction, pgvector hybrid search, and cited Q&A smoke tests passed.
+- Frontend health check and homepage returned HTTP 200; API bearer-token enforcement returned HTTP 401 without a token.
 
 Security boundary:
 - Authentication is a single shared workspace token. There are no user accounts, per-document ACLs, roles, or tenant isolation.
@@ -114,7 +117,7 @@ Security boundary:
 - PDF metadata validation still parses in the API container; extraction runs in a separate constrained worker container, not a per-document sandbox.
 - Document deletion cascades to extracted pages, chunks, and jobs, but there is no scheduled retention or automated backup/restore.
 - Search/index and comparison remain synchronous.
-- Compose serves HTTP on port 8080 and must sit behind a TLS reverse proxy before public exposure.
+- Compose serves HTTP on port 8080 and must sit behind a trusted TLS reverse proxy before public exposure. The local Compose stack has been built and smoke-tested; production load testing remains.
 - Production deployment requires an explicit CORS origin, a strong API_ACCESS_TOKEN, and a reachable ClamAV service.
 
 ## Delivery rule

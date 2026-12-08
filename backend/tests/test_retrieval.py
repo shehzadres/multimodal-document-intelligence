@@ -99,3 +99,14 @@ def test_reextraction_invalidates_previous_chunks(client):
         json={"query": "unique value 13579"},
     )
     assert stale_search.status_code == 409
+
+
+def test_postgres_vector_distance_comparator_compiles():
+    from sqlalchemy import select
+    from sqlalchemy.dialects import postgresql
+
+    from app.models import DocumentChunk
+
+    statement = select(DocumentChunk.embedding_vector.cosine_distance([0.0] * 256))
+    sql = str(statement.compile(dialect=postgresql.dialect()))
+    assert "<=>" in sql

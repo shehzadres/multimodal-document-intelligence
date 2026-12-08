@@ -37,14 +37,16 @@ Current release: 0.6.0
 - API token is shared across the workspace; no multi-user ownership model.
 
 ## Verification
-- Backend suite: 45 passed.
+- Backend suite: 46 passed, including PostgreSQL pgvector SQL compilation coverage.
 - Frontend TypeScript + Vite production build passed.
 - Playwright: 2 Microsoft Edge tests passed.
-- Alembic head: 0005_processing_jobs.
-- Clean temporary SQLite migration upgrade to 0005 passed.
-- Docker Compose configuration validated; image build was blocked because Docker Desktop Linux engine was not running. No services were started.
-- PostgreSQL/pgvector and real ClamAV runtime smoke tests remain pending deployment.
-
+- Alembic head: 0005_processing_jobs; clean temporary SQLite migration upgrade passed.
+- Docker API, worker, and frontend images built; all five Compose services reached healthy/running state.
+- PostgreSQL 16 migration head 0005 and pgvector 0.8.7 verified.
+- ClamAV health and INSTREAM PING/PONG verified; direct EICAR signature detection passed.
+- Clean-PDF upload, malware scan, durable worker extraction, PostgreSQL pgvector hybrid search, and cited Q&A passed; clean test data was cleaned.
+- A separate synthetic PDF with EICAR bytes appended after its EOF marker was accepted by PDF-aware scanning; this specific malware-rejection test failed and its temporary record/files remain pending cleanup approval.
+- Frontend health check and homepage returned HTTP 200; unauthenticated API requests returned HTTP 401.
 ## Known limitations
 - Shared token grants access to every workspace document.
 - Rate limiting is per process, not distributed.

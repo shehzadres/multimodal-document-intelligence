@@ -18,18 +18,21 @@ Completed Phase 6: Security and Deployment Baseline.
 - Updated README, roadmap, continuation notes, and release packaging.
 
 Verification:
-- Backend: 45 tests passed.
+- Backend: 46 tests passed, including PostgreSQL pgvector SQL compilation coverage.
 - Frontend TypeScript + Vite build passed.
 - Playwright: 2 tests passed in Microsoft Edge.
 - Alembic clean temporary SQLite upgrade reached 0005_processing_jobs.
-- Docker Compose configuration validation passed.
+- Docker API, worker, and frontend images built successfully; all five Compose services reached healthy/running state.
+- PostgreSQL 16 reached migration 0005 and pgvector 0.8.7 was present.
+- ClamAV health, PING/PONG, and EICAR signature detection passed.
+- Live clean-PDF upload, ClamAV scan, PostgreSQL persistence, worker extraction, pgvector hybrid search, and cited Q&A passed; that clean-PDF test data was cleaned. Direct ClamAV INSTREAM EICAR detection passed. A separate synthetic PDF with EICAR bytes appended after its EOF marker was accepted by PDF-aware scanning; its temporary record/files remain pending cleanup approval.
 
 Explicit deployment boundary:
 - The API token is shared by the whole single-tenant workspace; no individual accounts or per-document ACLs.
 - Rate limiting is process-local.
 - Upload metadata parsing remains in the constrained API container; extraction is in a separate constrained worker container.
 - No scheduled retention or backup policy is installed.
-- Compose config was validated. Docker image build was blocked because the Docker Desktop Linux engine was not running; no images were pulled or services started. PostgreSQL/pgvector and real ClamAV smoke checks remain deployment tasks.
-- Put the HTTP Compose endpoint behind HTTPS before public exposure.
+- The local Docker Compose runtime is now verified, but it remains HTTP-only on port 8080. Do not expose it directly to the public internet; terminate TLS at a trusted reverse proxy and update CORS origins.
+- The workspace still has no individual user accounts, per-document ACLs, distributed rate limiting, dedicated per-document parser sandbox, or automated retention/backup.
 
 Next: multi-user ownership, dedicated parser sandbox, shared rate limiter, retention/backup automation, and live production smoke/load testing.

@@ -49,13 +49,18 @@ Status: Complete for a single-tenant protected deployment baseline
 - Database and document storage persist in named volumes.
 - Production environment example and operational commands documented.
 
-### Automated verification
-- Backend regression/security/job suite: 45 tests passed.
+### Automated and live deployment verification
+- Backend regression/security/job suite: 46 tests passed, including a regression test for PostgreSQL pgvector cosine-distance SQL compilation.
 - Frontend TypeScript and Vite production build passed.
 - Playwright E2E: 2 tests passed in Microsoft Edge, covering locked workspace, valid/invalid bearer tokens, and manual lock.
-- Alembic migration chain upgraded a clean temporary SQLite database through 0005_processing_jobs; migration head is 0005_processing_jobs.
-- OpenAPI confirms comparison and job routes in development.
-- Docker Compose configuration validation passed using the checked-in environment example.
+- Alembic migration chain upgraded a clean temporary SQLite database through 0005_processing_jobs.
+- Docker Compose configuration validated with locally generated secrets; API, worker, and frontend images built successfully.
+- All five Compose services reached healthy/running state: PostgreSQL, ClamAV, API, worker, and Nginx frontend.
+- PostgreSQL 16 runtime reached migration head 0005_processing_jobs; pgvector extension 0.8.7 was present.
+- ClamAV daemon health and INSTREAM protocol were verified; PING returned PONG and the EICAR test signature was detected by the scanner.
+- A clean PDF was uploaded through Nginx/API/ClamAV into PostgreSQL, extracted by the durable worker, indexed, retrieved through the PostgreSQL pgvector hybrid-search path, and answered with a high-confidence page citation; that clean-PDF test data was cleaned up. Direct ClamAV INSTREAM EICAR detection passed. A separate synthetic PDF with EICAR bytes appended after its EOF marker was accepted by PDF-aware scanning, so that specific malware-rejection test did not pass; its temporary record/files remain pending cleanup approval.
+- Frontend /healthz and homepage returned HTTP 200; unauthenticated API access returned HTTP 401 and authenticated access returned HTTP 200.
+- Runtime testing exposed and fixed three deployment issues: Nginx writable tmpfs ownership, the frontend health-check port, and the pgvector SQLAlchemy comparator mapping.
 
 ## Operational limitations and explicit security boundary
 
@@ -66,7 +71,7 @@ Status: Complete for a single-tenant protected deployment baseline
 - ClamAV must finish its signature database initialization before uploads can succeed. Required scanning intentionally rejects uploads while unavailable.
 - Document deletion cascades to page extractions, chunks, and processing jobs. There is no scheduled retention policy or automated backup/restore job.
 - Compose exposes HTTP on port 8080. Do not expose it directly to the public internet; terminate TLS at a trusted reverse proxy and update CORS origins.
-- Docker Compose configuration was validated. Docker image builds could not run because the Docker Desktop Linux engine was not running; no images were pulled and no services were started. PostgreSQL/pgvector runtime and live ClamAV integration remain deployment smoke checks.
+- Docker Compose configuration and image builds passed; all five local services reached healthy/running state. PostgreSQL 16/pgvector and ClamAV live runtime smoke checks passed. Production load testing and TLS reverse-proxy deployment remain follow-on tasks.
 - PostgreSQL is required for the production job queue and pgvector deployment. SQLite remains the local test/development path.
 
 ## Deployment quick start
