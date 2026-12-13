@@ -1,4 +1,5 @@
 from fastapi import HTTPException
+from fastapi.testclient import TestClient
 import pytest
 
 from app.core.config import Settings
