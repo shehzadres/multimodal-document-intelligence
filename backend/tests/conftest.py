@@ -65,7 +65,7 @@ def mixed_source_pdf():
     page.insert_text((60, 70), "Digital text layer contains enough readable words for classification.")
     image = Image.new("RGB", (900, 500), "white")
     draw = ImageDraw.Draw(image)
-    font = ImageFont.truetype("arial.ttf", 48)
+    font = ImageFont.load_default(size=48)
     draw.text((35, 150), "SCANNED REGION", fill="black", font=font)
     buffer = BytesIO()
     image.save(buffer, format="PNG")
@@ -79,7 +79,7 @@ def mixed_source_pdf():
 def scanned_pdf():
     image = Image.new("RGB", (1600, 2200), "white")
     draw = ImageDraw.Draw(image)
-    font = ImageFont.truetype("arial.ttf", 88)
+    font = ImageFont.load_default(size=88)
     draw.text((100, 180), "SCANNED REPORT", fill="black", font=font)
     draw.text((100, 360), "TOTAL REVENUE 42000", fill="black", font=font)
     draw.text((100, 540), "PAGE NUMBER 1", fill="black", font=font)
