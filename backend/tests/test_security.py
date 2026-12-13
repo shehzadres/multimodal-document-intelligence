@@ -1,21 +1,18 @@
-from fastapi.testclient import TestClient
 from fastapi import HTTPException
 import pytest
 
 from app.core.config import Settings
-from app.main import app
 
 
-def test_api_requires_bearer_token_when_configured(monkeypatch):
+def test_api_requires_bearer_token_when_configured(client, monkeypatch):
     import app.core.security as security
     token = "phase-six-test-token-that-is-long-enough-123456"
     monkeypatch.setattr(security, "get_settings", lambda: Settings(api_access_token=token))
-    with TestClient(app) as client:
-        assert client.get("/api/v1/documents").status_code == 401
-        assert client.get("/api/v1/documents", headers={"Authorization": "Bearer wrong"}).status_code == 401
-        response = client.get("/api/v1/documents", headers={"Authorization": f"Bearer {token}"})
-        assert response.status_code == 200
-        assert response.headers.get("x-request-id")
+    assert client.get("/api/v1/documents").status_code == 401
+    assert client.get("/api/v1/documents", headers={"Authorization": "Bearer wrong"}).status_code == 401
+    response = client.get("/api/v1/documents", headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 200
+    assert response.headers.get("x-request-id")
 
 
 def test_production_settings_reject_weak_or_unscanned_configuration():
